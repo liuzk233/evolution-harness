@@ -21,6 +21,15 @@ Human Acceptance 是最终 gate，用于确认机器实现的结果是否真是 
 - Planner 无法完全形式化的意图；
 - Known Deviations 是否可接受。
 
+## UAT 自动化
+
+进入本阶段且待验收内容涉及需要真实交互验证的行为（如 Web UI 操作）时，Agent 主动代跑 UAT，而不是仅请 Human 手动验证：
+
+1. 若会话提供浏览器自动化 skill（如 `playwright-cli`），经 Skill 工具调用，按 acceptance.md「请人工重点验证」清单逐项操作并截图取证；Human 明确表示要亲手验证时不代跑。
+2. 代跑前确认目标服务可访问；遵守项目自身的端口与登录凭据纪律（项目 CLAUDE.md、`.evo-specs/memory/` 等所载）；Artifact 只记凭据变量名与结果，不记明文。
+3. 证据（截图路径、关键操作序列、逐项观察）追加写入 acceptance.md，作为 Human 决策输入。
+4. 代跑只产出证据，`ACCEPTED`/`REJECTED_DEFECT`/`REJECTED_INTENT` 必须由 Human 给出；无可用自动化能力时，回退为请 Human 手动验证。
+
 ## Decision 与路由
 
 - `PENDING`：等待 Human 反馈。
