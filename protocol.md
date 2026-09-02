@@ -6,6 +6,8 @@
 
 Harness Definition 位于目标项目的 `evolution-harness/`。Project Runtime Data 位于项目根目录 `.evo-specs/`。普通 Change 不得混淆或跨越这两个边界。
 
+进入 Harness 前必须先判断适用性。独立请求若范围明确、低风险、可逆、可立即验证，且不改变产品行为、公共接口、持久化数据语义、架构或依赖、安全边界，则属于轻量操作，直接执行且不得创建或续接 Change Artifact。轻量操作若属于某个活动 Change 的实现内容，仍归入该 Change；Human 明确要求使用 Harness 时从其要求；边界不确定时进入 Planner。
+
 ## 2. Canonical Artifact
 
 每个 Change 使用稳定 `change-id`，运行数据位于：
