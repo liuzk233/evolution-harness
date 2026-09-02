@@ -33,7 +33,7 @@ Human Acceptance 是最终 gate，用于确认机器实现的结果是否真是 
 ## Decision 与路由
 
 - `PENDING`：等待 Human 反馈。
-- `ACCEPTED`：Change CLOSED；随后才允许考虑 memory consolidation/promotion。
+- `ACCEPTED`：Change CLOSED；目录移入 `.evo-specs/changes/archive/<change-id>/`（Agent 归档，一次完成）；随后才允许考虑 memory consolidation/promotion。
 - `REJECTED_DEFECT`：Planner 已正确要求但实现有缺陷，返回 Generator → Evaluator → Human Acceptance。
 - `REJECTED_INTENT`：实现可能符合契约，但契约没有表达真实意图；返回 Planner 并递增 revision，再重新实现和评估。
 
@@ -44,4 +44,5 @@ Human 提出的新增能力不属于 defect 或 intent mismatch。若当前目�
 - Human 明确给出四种合法状态之一；
 - Human Feedback 与拒绝原因已记录；
 - `REJECTED_INTENT` 后不复用旧 revision 的 Evaluator PASS；
+- `ACCEPTED` 后目录已移入 `changes/archive/`；
 - 仅 `ACCEPTED` 允许进入长期 memory consolidation。

@@ -69,12 +69,13 @@ project/
 │   └── examples/
 └── .evo-specs/
     ├── changes/
-    │   └── <change-id>/
-    │       ├── planner.md
-    │       ├── generator.md
-    │       ├── evaluator.md
-    │       ├── acceptance.md
-    │       └── memory/
+    │   ├── <change-id>/
+    │   │   ├── planner.md
+    │   │   ├── generator.md
+    │   │   ├── evaluator.md
+    │   │   ├── acceptance.md
+    │   │   └── memory/
+    │   └── archive/         CLOSED Change 的最终存放处
     └── memory/
 ```
 
@@ -106,7 +107,7 @@ Generator 与 Evaluator 的自动修复循环默认最多 3 轮，之后必须 `
 
 ## Human Acceptance 路由
 
-- `ACCEPTED`：Change 关闭，之后才允许考虑长期 memory consolidation/promotion。
+- `ACCEPTED`：Change 关闭并归档到 `changes/archive/`，之后才允许考虑长期 memory consolidation/promotion。
 - `REJECTED_DEFECT`：回到 Generator，再经 Evaluator 和 Human Acceptance。
 - `REJECTED_INTENT`：Planner revision 增加，随后重新实现、评估和验收。
 - 新需求：原目标满足后先接受当前 Change，再创建新的 Change，禁止 scope creep。

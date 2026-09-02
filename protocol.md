@@ -28,6 +28,8 @@ Harness Definition 位于目标项目的 `evolution-harness/`。Project Runtime 
 
 不得预生成空 Artifact，也不得创建 `STATE.md`、`state.json`、数据库或 workflow state。Artifact 是否存在及其 frontmatter 就是 canonical state。
 
+Change 关闭后，整个 `<change-id>/` 目录移入 `.evo-specs/changes/archive/<change-id>/`，Artifact 内容保持不变。`archive/` 按需创建，仅作历史参考，不参与状态推导。
+
 ## 3. Frontmatter 契约
 
 Planner：
@@ -115,7 +117,7 @@ Evaluator 可以使用独立 context；架构允许未来配置不同 model/prov
 
 决策路由：
 
-- `ACCEPTED`：Change 关闭，允许考虑 memory consolidation/promotion。
+- `ACCEPTED`：Change 关闭并归档，允许考虑 memory consolidation/promotion。
 - `REJECTED_DEFECT`：Generator → Evaluator → Human Acceptance。
 - `REJECTED_INTENT`：Planner revision 增加 → Generator → Evaluator → Human Acceptance。
 - 新需求：接受满足原目标的 Change 后，创建新 Change。
@@ -139,7 +141,8 @@ Evaluator 可以使用独立 context；架构允许未来配置不同 model/prov
 | `acceptance.status = PENDING` | Human Acceptance |
 | `acceptance.status = REJECTED_DEFECT` | Generator |
 | `acceptance.status = REJECTED_INTENT` | Planner revision |
-| `acceptance.status = ACCEPTED` | Change CLOSED |
+| `acceptance.status = ACCEPTED` | Change CLOSED，目录归档至 `changes/archive/<change-id>/` |
+| Change 位于 `changes/archive/` | 终态；仅历史参考，新需求创建新 Change |
 
 “有效”表示 Artifact 的 `planner_revision` 与当前 Planner revision 一致。旧 revision 的 PASS 或 Acceptance 不得用于当前状态。
 
@@ -201,3 +204,4 @@ Evaluator 必须为 Planner 当前 revision 的全部 AC 提供明确 Evidence�
 - **I-11**：Evidence 优先于 Agent 自我声明。
 - **I-12**：如果当前问题属于新需求而不是当前 Change defect，创建新 Change，不扩大原 Change。
 - **I-13**：普通项目 Change 可以读取 `evolution-harness/`，但不得为了当前业务 Change 修改 Harness 本体；协议变更必须作为显式 Harness maintenance。
+- **I-14**：归档是终态。不得恢复或进入已归档 Change 的流程，不得复用归档目录中已占用的 `change-id`。
