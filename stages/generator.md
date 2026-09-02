@@ -48,6 +48,7 @@ Generator 可以浏览代码、拆分任务、修改代码和测试、使用子 
 
 - 实现针对当前 `planner_revision`；
 - 每项 AC 都有预期的实现与验证依据；
+- 目标项目使用 Git 时，已按逻辑任务或可独立验证的 AC 集合形成原子 commit，且 worktree 干净；
 - deviation、风险和未解决问题已显式记录；
 - `generator.md` 足以让独立 Evaluator 接手，但不复制仓库中的事实；
 - 状态为 `ready_for_evaluation` 或诚实的 `blocked`。

@@ -189,6 +189,8 @@ Evaluator 必须为 Planner 当前 revision 的全部 AC 提供明确 Evidence�
 
 `.evo-specs/memory/` 是否进入 Git 由项目自行决定。Git implementation history 与 Change 协作状态各有职责，不互相替代。
 
+目标项目使用 Git 时，Generator 应将每个逻辑任务或可独立验证的 AC 集合形成一个原子 commit；每个 commit 只包含同一目的的实现与验证。进入 `ready_for_evaluation` 前，当前 Change 的修改必须全部提交，worktree 必须干净。
+
 ## 10. Invariants
 
 - **I-01**：一个 Change 表达一个独立的人类意图。
