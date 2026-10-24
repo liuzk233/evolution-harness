@@ -10,10 +10,10 @@ Harness Definition 位于目标项目的 `evolution-harness/`。Project Runtime 
 
 ## 2. Canonical Artifact
 
-每个 Change 使用稳定 `change-id`，运行数据位于：
+每个 Change 使用稳定的内部 `change-id`。规则生效后新建的 Change 使用中文目录名，运行数据位于：
 
 ```text
-.evo-specs/changes/<change-id>/
+.evo-specs/changes/<中文名称>/
 ├── planner.md
 ├── generator.md
 ├── evaluator.md
@@ -30,7 +30,11 @@ Harness Definition 位于目标项目的 `evolution-harness/`。Project Runtime 
 
 不得预生成空 Artifact，也不得创建 `STATE.md`、`state.json`、数据库或 workflow state。Artifact 是否存在及其 frontmatter 就是 canonical state。
 
-Change 关闭后，整个 `<change-id>/` 目录移入 `.evo-specs/changes/archive/<change-id>/`，Artifact 内容保持不变。`archive/` 按需创建，仅作历史参考，不参与状态推导。
+上述目录命名规则及以下归档命名规则仅适用于本规则生效后新建的 Change；现有活动项及归档项继续沿用原命名规则，不因本规则更名或迁移。
+
+适用新规则的 Change 关闭后，整个 `<中文名称>/` 目录移入 `.evo-specs/changes/archive/YYYY-MM-DD-<中文名称>/`，Artifact 内容保持不变。`YYYY-MM-DD` 取 `acceptance.md` 中最终 `ACCEPTED` 记录的实际验收通过日期，不取 Change 创建日期或执行归档的日期。`archive/` 按需创建，仅作历史参考，不参与状态推导。
+
+目录名称与内部 `change-id` 分离，Artifact 字段与 Git 分支规则保持不变，`temp/<change-id>` 仍使用内部标识。其他文档中的 `<change-id>` 路径示意以本节规则及实际目录名为准；归档路径同样按本节规则解释。
 
 ## 3. Frontmatter 契约
 
@@ -87,7 +91,7 @@ status: PENDING
 
 合法状态：`PENDING`、`ACCEPTED`、`REJECTED_DEFECT`、`REJECTED_INTENT`。
 
-`change` 必须与目录名一致。Generator、Evaluator、Acceptance 的 `planner_revision` 必须与当前 Planner revision 一致。
+同一 Change 的所有 Artifact 的 `change` 必须一致，值为稳定的内部 `change-id`，不要求与目录名一致。Generator、Evaluator、Acceptance 的 `planner_revision` 必须与当前 Planner revision 一致。
 
 ## 4. 阶段与路由
 
@@ -143,7 +147,7 @@ Evaluator 可以使用独立 context；架构允许未来配置不同 model/prov
 | `acceptance.status = PENDING` | Human Acceptance |
 | `acceptance.status = REJECTED_DEFECT` | Generator |
 | `acceptance.status = REJECTED_INTENT` | Planner revision |
-| `acceptance.status = ACCEPTED` | Change CLOSED，目录归档至 `changes/archive/<change-id>/` |
+| `acceptance.status = ACCEPTED` | Change CLOSED，按第 2 节目录命名规则归档至 `changes/archive/` |
 | Change 位于 `changes/archive/` | 终态；仅历史参考，新需求创建新 Change |
 
 “有效”表示 Artifact 的 `planner_revision` 与当前 Planner revision 一致。旧 revision 的 PASS 或 Acceptance 不得用于当前状态。
@@ -176,7 +180,7 @@ Evaluator 必须为 Planner 当前 revision 的全部 AC 提供明确 Evidence�
 
 ## 8. Memory 生命周期
 
-`.evo-specs/changes/<change-id>/memory/` 是可选的 Change-local working memory；`.evo-specs/memory/` 是 durable project memory。详细质量和 promotion 规则见 `memory.md`。
+Change 实际目录下的 `memory/` 是可选的 Change-local working memory；`.evo-specs/memory/` 是 durable project memory。详细质量和 promotion 规则见 `memory.md`。
 
 只有 Human Acceptance `ACCEPTED` 后，Agent 才能考虑 consolidate/promote 当前知识。Promotion 不得机械复制 Change Summary。
 
