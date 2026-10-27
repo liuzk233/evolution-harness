@@ -2,56 +2,27 @@
 change: <change-id>
 stage: generator
 planner_revision: <revision>
+implementation_commit: null
+evaluation_cycle: 1
 status: in_progress
 ---
 
 # Generator Handoff
 
-## Baseline
+## 基线与成果
 
-- Commit / worktree：待填写
-- 开始时验证：待填写
+必要基线标识与交付结果；Git 文件清单和历史由仓库查询。
 
-## Current Status
+## 关键决定与偏离（可选）
 
-简述当前实现状态。
+说明影响结果的决定、偏离及理由。
 
-## Completed
+## 验证
 
-- 待填写
-
-## Changed Files
-
-- 待填写
-
-## Key Decisions
-
-- 待填写
-
-## Planner Deviations
-
-无；如有，逐项说明影响与原因，不得静默偏离。
-
-## Verification
-
-| 检查 | 结果 | Evidence |
+| AC／风险 | 方法与环境／输入 | 结果与原始证据 |
 |---|---|---|
-| 待填写 | 待填写 | 待填写 |
+| AC-01 | 待填写 | 待填写 |
 
-## Evaluator Issues
+## 剩余问题与交接（可选）
 
-| Issue | 状态 | 处理说明 |
-|---|---|---|
-| 无 | — | — |
-
-## Known Risks
-
-- 无；如有请填写。
-
-## Change-local Memory Index
-
-- 无；仅列出 `.evo-specs/changes/<change-id>/memory/` 中实际有用的文件。
-
-## Evaluator Handoff
-
-说明 Evaluator 应重点独立验证的行为，不作自我批准。
+缺陷编号的处理／待办、已知风险、独立复现重点；需要时引用工作记忆。

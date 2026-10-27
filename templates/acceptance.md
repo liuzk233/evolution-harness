@@ -2,34 +2,21 @@
 change: <change-id>
 stage: acceptance
 planner_revision: <revision>
+implementation_commit: <full-target-commit-sha>
+evaluation_cycle: 1
 status: PENDING
 ---
 
 # Human Acceptance
 
-## Change Summary
+## 交付证据
 
-用面向人的语言概括已实现结果。
+面向人的交付概括、本轮 Evaluator 和证据引用、已知偏离／局限；需要时写差异核查依据。
 
-## 请人工重点验证
+## 人工确认事项
 
-1. 待填写产品行为或业务语义。
-2. 待填写 UX、工作流或用户 mental model。
+真实工作流／业务语义／UX 的重点；记录补充操作及观察，区分已验证与待人工确认。
 
-## Evaluator 结果
+## 反馈依据
 
-PASS
-
-## Known Deviations
-
-无
-
-## Human Feedback
-
-待填写
-
-## Decision
-
-PENDING
-
-合法决定：`PENDING`、`ACCEPTED`、`REJECTED_DEFECT`、`REJECTED_INTENT`。Decision 与 frontmatter `status` 必须保持一致。
+记录 Human 对本轮对象的反馈来源、日期和理由；决定只在 frontmatter 维护。Agent 代跑证据与人工决定分开记录。

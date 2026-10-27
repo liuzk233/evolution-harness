@@ -7,44 +7,24 @@ status: draft
 
 # Planner Contract
 
-## Human Intent
+## 目标与现状
 
-说明人真正想解决的问题及其价值。
+说明人类意图、仓库确认的现状和希望得到的可观察结果。
 
-## Current Behavior
+## 边界与约束
 
-记录通过仓库探索确认的当前可观察行为。
-
-## Target Behavior
-
-描述完成后应出现的可观察行为。
-
-## Scope
-
-- 包含：待填写
-- 不包含：待填写
-
-## Constraints
-
-- 待填写
+合并说明包含／不包含的内容、约束和关键风险。
 
 ## Acceptance Criteria
 
-当前 revision 中的全部 AC 都必须满足。
-
 ### AC-01
 
-待填写可观察、可验证的结果。
+填写可观察、可验证的结果。
 
-## Implementation Direction
+## 备注（可选）
 
-仅记录必要方向，不规定无必要的实现细节。
-
-## Notes
-
-记录偏好、建议或不构成 AC 的上下文。
+仅保留有用的建议、偏好或必要实现方向。
 
 ## Human Approval
 
-- Decision: PENDING
-- Evidence: 待填写
+记录当前 revision 的人工批准／待确认事项、来源与日期。

@@ -7,26 +7,13 @@ status: approved
 
 # Planner Contract
 
-## Human Intent
+## 目标与现状
 
-让部署平台能够判断服务进程是否存活，而不依赖业务接口。
+部署平台需要判断服务进程是否存活。当前没有专用端点；目标是提供稳定、匿名可读的存活响应。
 
-## Current Behavior
+## 边界与约束
 
-服务没有专用健康检查端点。
-
-## Target Behavior
-
-匿名请求健康检查端点时，服务返回稳定、可机器读取的成功响应。
-
-## Scope
-
-- 包含：新增只表达进程存活状态的 HTTP 端点。
-- 不包含：数据库、缓存或第三方依赖的深度健康检查。
-
-## Constraints
-
-- 健康检查不得要求身份认证。
+仅新增进程存活端点，不检查数据库、缓存或第三方依赖；现有受保护接口的认证行为保持不变。
 
 ## Acceptance Criteria
 
@@ -40,5 +27,4 @@ status: approved
 
 ## Human Approval
 
-- Decision: APPROVED
-- Evidence: Human 于 2026-08-27 确认上述范围与 AC。
+静态演示：Human 于 2026-08-27 明确批准 revision 1 的范围与全部 AC；不代表任何真实运行项已获批准。

@@ -9,10 +9,12 @@
 路径：
 
 ```text
-.evo-specs/changes/<change-id>/memory/
+.evo-specs/changes/<change-dir>/memory/
 ```
 
 此目录可选且按需创建。Agent 自主决定文件名和组织方式，只保存跨上下文后仍会影响当前 Change 判断或执行的信息。
+
+路径相对目标仓库，`<change-dir>` 是实际目录名，归属与归档规则见 [protocol.md](protocol.md)。两类 memory 均按任务需要读取，不默认全量加载。
 
 ### Durable project memory
 

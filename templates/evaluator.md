@@ -2,71 +2,23 @@
 change: <change-id>
 stage: evaluator
 planner_revision: <revision>
+implementation_commit: <full-target-commit-sha>
 evaluation_cycle: 1
 verdict: <PASS|FAIL_FIXABLE|FAIL_PLAN|BLOCKED>
 ---
 
 # Evaluator Report
 
-## Blind Evaluation
+## 评估对象
 
-记录在读取 Generator handoff 前，通过 Planner、仓库、diff、测试与必要 memory 得出的独立结论。
+对象核对、差异范围、环境及独立审查要点；随后交接核查的发现。
 
-## Handoff Inspection
+## AC 验证矩阵
 
-记录读取 `generator.md` 后发现的遗漏、偏离、风险或补充证据。
-
-## Automated / Integration Verification
-
-| 检查 | 结果 | Evidence |
-|---|---|---|
-| 待填写 | 待填写 | 待填写 |
-
-## Code Review
-
-记录与当前 Change 相关的正确性、可维护性、安全、性能或兼容性结论。
-
-## Acceptance Criteria 验证矩阵
-
-Planner 当前 revision 的全部 AC 必须有明确 Evidence 并通过，才能给出 PASS。
-
-| AC | 验证方式 | Evidence | Result |
+| AC | 方法（复用／独立执行）及适用依据 | 原始证据 | 结果 |
 |---|---|---|---|
 | AC-01 | 待填写 | 待填写 | PASS / FAIL |
 
-## Issues
+## 缺陷与结论
 
-无；如有，按以下结构填写。
-
-### E-001
-
-- Severity: major
-- Acceptance Criterion: AC-01
-
-#### Expected
-
-待填写。
-
-#### Actual
-
-待填写。
-
-#### Evidence
-
-待填写。
-
-#### Reproduction
-
-待填写。
-
-#### Constraint
-
-不得通过删除、跳过或弱化有效测试解决。
-
-## Verdict Rationale
-
-说明 verdict 如何由 Evidence 与全部 AC 的结果得出。
-
-## Route
-
-填写 Human Acceptance、Generator、Planner 或 Human。
+说明 verdict 的证据依据；有缺陷时记录编号、严重度、关联 AC、预期／实际、复现、证据与约束。复评保留旧缺陷的解决依据。

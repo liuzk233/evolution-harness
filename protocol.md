@@ -1,215 +1,105 @@
 # evolution-harness 协议
 
-## 1. 目标与边界
+## 1. 适用性、归属与权限
 
-本协议用四个稳定责任域约束一次软件 Change：Planner、Generator、Evaluator、Human Acceptance。Harness 约束阶段权限、Artifact、状态、交接和不可违反的规则；代码探索、任务拆分、子 Agent、上下文管理、测试执行与具体实现方式由 Agent 自主决定。
+本协议维护状态、权限、路由、有效性和归档规则；[memory.md](memory.md) 维护记忆规则。阶段文件提供工作方法，模板提供填写结构，GO 与 README 仅作导航。
 
-Harness Definition 位于目标项目的 `evolution-harness/`。Project Runtime Data 位于项目根目录 `.evo-specs/`。普通 Change 不得混淆或跨越这两个边界。
+先确认目标仓库根目录。Harness Definition 位于其 `evolution-harness/`，运行数据位于该目标仓库的 `.evo-specs/`；共享 Definition 的不同目标仓库也各自保存运行数据，不在 Definition 内创建运行态 Artifact。普通业务 Change 只读 Definition；协议变更须明确作为 Harness maintenance。
 
-进入 Harness 前必须先判断适用性。独立请求若范围明确、低风险、可逆、可立即验证，且不改变产品行为、公共接口、持久化数据语义、架构或依赖、安全边界，则属于轻量操作，直接执行且不得创建或续接 Change Artifact。轻量操作若属于某个活动 Change 的实现内容，仍归入该 Change；Human 明确要求使用 Harness 时从其要求；边界不确定时进入 Planner。
+独立请求若范围明确、低风险、可逆、可立即验证，且不改变产品行为、公共接口、持久化语义、架构／依赖或安全边界，直接执行，不创建或续接 Change。属于活动 Change 的实现仍归该 Change；Human 指定使用 Harness 时遵从其要求，边界不确定时进入 Planner。
 
-## 2. Canonical Artifact
+一个 Change 表达一个独立人类意图。Planner 形成契约；当前 revision 获 Human 明确批准后 Generator 才能正式实现。批准及最终验收决定须来自 Human 或其明确委托，Agent 可代记来源，不得自行批准。Generator 不得静默修改 AC，偏离须显式记录；契约变化回 Planner、递增 revision 并重新批准。建议、偏好与实现方向放在非 AC 区域。新增需求另建 Change，不扩大已批准范围。
 
-每个 Change 使用稳定的内部 `change-id`。规则生效后新建的 Change 使用中文目录名，运行数据位于：
+Evaluator 独立检查仓库与原始证据，不以实现自述代替判断，不直接修业务代码；可由同一 Agent 切换责任承担，尽可能使用独立上下文，无特定 Agent、模型或 Skill 依赖。自动化执行不代替人工最终决定。
+
+保留既有提交、人工修改、数据、资产和历史证据；不得删除、跳过或弱化有效测试制造通过。凭据不得明文写入 Artifact、日志或提交。删除数据、迁移、生产写入和外部不可逆操作须有明确授权及相应验证。
+
+## 2. Artifact 与归档
+
+每个 Change 使用不复用的稳定内部 `change-id`。实际目录名由目标项目决定，可与内部标识不同。路径占位符 `<change-dir>` 始终指实际目录：
 
 ```text
-.evo-specs/changes/<中文名称>/
-├── planner.md
-├── generator.md
-├── evaluator.md
-├── acceptance.md
-└── memory/
+<目标仓库>/.evo-specs/changes/<change-dir>/
+  planner.md
+  generator.md
+  evaluator.md
+  acceptance.md
+  evidence/       # 按需保存原始证据
+  memory/         # 按 memory.md 使用
 ```
 
-四个 Markdown 文件是唯一 canonical Change Artifact，但必须按阶段懒创建：
+四份 Markdown 是唯一 canonical Change 状态，各阶段首次进入才从对应模板创建；不预建空 Artifact、目录或 `.gitkeep`，不增加 STATE.md、state.json、数据库或第二套队列。frontmatter 表示当前对象，正文保留必要的历史轮次、缺陷和决定依据，不让历史记录参与当前路由。
 
-1. Planner 首次进入时创建 `planner.md`。
-2. Generator 首次进入时创建 `generator.md`。
-3. Evaluator 首次进入时创建 `evaluator.md`。
-4. Human Acceptance 首次进入时创建 `acceptance.md`。
+有效 `ACCEPTED` 后 Change CLOSED，整个目录移入 `.evo-specs/changes/archive/YYYY-MM-DD-<change-dir>/`，内容保持不变；日期取最终人工验收通过的实际日期，非创建或归档执行日期。旧活动项沿用实际目录，旧归档保留原路径，不批量迁移。归档是终态，仅历史参考，不恢复、不续跑、不复用其标识。Git 合并如由目标项目要求，须在有效验收后、历史保留且无冲突地完成；关闭前出现实现变化或证据失效，先按下述规则重验。
 
-不得预生成空 Artifact，也不得创建 `STATE.md`、`state.json`、数据库或 workflow state。Artifact 是否存在及其 frontmatter 就是 canonical state。
+## 3. Frontmatter 与评估对象
 
-上述目录命名规则及以下归档命名规则仅适用于本规则生效后新建的 Change；现有活动项及归档项继续沿用原命名规则，不因本规则更名或迁移。
+字段结构见四份模板，约束集中如下：
 
-适用新规则的 Change 关闭后，整个 `<中文名称>/` 目录移入 `.evo-specs/changes/archive/YYYY-MM-DD-<中文名称>/`，Artifact 内容保持不变。`YYYY-MM-DD` 取 `acceptance.md` 中最终 `ACCEPTED` 记录的实际验收通过日期，不取 Change 创建日期或执行归档的日期。`archive/` 按需创建，仅作历史参考，不参与状态推导。
+| Artifact | 必需字段与合法值 |
+|---|---|
+| 全部 | `change` 为同一内部标识；`stage` 为文件对应的 planner / generator / evaluator / acceptance |
+| Planner | `revision` 为正整数；`status`: draft / approved |
+| Generator | `planner_revision`、`evaluation_cycle` 为正整数；`implementation_commit`；`status`: in_progress / ready_for_evaluation / blocked |
+| Evaluator | 同 Generator 的三个对象字段；`verdict`: PASS / FAIL_FIXABLE / FAIL_PLAN / BLOCKED |
+| Acceptance | 同 Generator 的三个对象字段；`status`: PENDING / ACCEPTED / REJECTED_DEFECT / REJECTED_INTENT |
 
-目录名称与内部 `change-id` 分离，Artifact 字段与 Git 分支规则保持不变，`temp/<change-id>` 仍使用内部标识。其他文档中的 `<change-id>` 路径示意以本节规则及实际目录名为准；归档路径同样按本节规则解释。
+Git 项目的 `implementation_commit` 是**目标仓库**中完成实现与自测的完整提交 SHA（由 `git rev-parse HEAD` 取得，不使用短 SHA 或 Harness 仓库 SHA，不设计多仓库映射）。Generator 实现中可为 `null`，交评估前必须补齐；Evaluator 与 Acceptance 必须复制被评估对象的 SHA。非 Git 项目用 `null`，在正文提供可核验的实现快照标识，变化与轮次规则相同。
 
-## 3. Frontmatter 契约
+评估对象为 `(planner_revision, implementation_commit, evaluation_cycle)`，非 Git 时还须核对快照。Generator 提供待评轮次，Evaluator 完成本轮才发布 verdict，Acceptance 绑定该轮 PASS。更新对象前，须在原 canonical Artifact 正文保留已交评对象、结论及人工反馈依据，以核对已用轮次，不另建状态系统。修改报告期间不得留下冒充本轮完成结论的 frontmatter；旧报告可留存，但只有对象完整匹配才有效。无有效报告不等于 PASS。
 
-Planner：
+### 轮次与失效
 
-```yaml
----
-change: add-user-login
-stage: planner
-revision: 1
-status: approved
----
-```
+- 首次交付为 cycle 1。失败修复、人工 `REJECTED_DEFECT` 后修复，以及评估完成后任何实现变化或必要重评，先将 Generator 设为 `in_progress`，在同一 revision 下取已交评最高轮次 + 1；就绪时更新 SHA 并交评。无实现变化的重新评估也递增轮次，不能覆盖旧轮伪装首次评估。评估尚未完成时的补充检查仍属该轮。
+- revision 更新后 Generator 必须重新对齐、从 cycle 1 开始；旧 revision 的实现交付、PASS、失败和人工决定全部不参与当前路由。原始证据能否复用另按第 5 节判断，不能直接沿用旧报告结论。
+- 同一 revision 新轮次使旧失败、旧 PASS、旧人工拒绝及旧 ACCEPTED 均不再控制路由，即使 SHA 未变。保留缺陷编号与旧决定依据；新轮 PASS 后重新记录本轮人工决定，不把旧拒绝改写成接受。
+- `max_evaluation_cycles: 3`：同一 revision 最多自动交评三轮，PASS 不重置计数。第三轮仍不能 PASS 时 Evaluator 必须给出 `BLOCKED`；第三轮 PASS 后若人工拒绝或发生实现变化，需要第四轮时先由 Generator `blocked` 交 Human，不自动开始第四轮。Human 须明确处理阻塞，不得通过删报告、改编号或无实质契约变化的 revision 绕过上限。
 
-合法状态：`draft`、`approved`。
+### Git 差异与仅记录提交
 
-Generator：
+Generator 按逻辑任务或可独立验证的 AC 集合原子提交。交评前 Change 修改全部提交且工作树干净；不得覆盖原有人工作业来凑干净，应先隔离或交还。基线可在正文记录一个完整 SHA，文件清单、diff、分支及提交历史由 Git 查询，不要求手抄。
 
-```yaml
----
-change: add-user-login
-stage: generator
-planner_revision: 1
-status: ready_for_evaluation
----
-```
+评估和验收时核对 `implementation_commit` 在目标仓库可解析，并检查它到当前 HEAD 的完整差异及工作树（含未跟踪文件）。HEAD 相同且干净可直接核对；HEAD 不同时，须先证明该 SHA 是 HEAD 的祖先，再逐项证明**所有中间提交及最终差异都只追加交接／证据索引记录**、原记录未改写、无实现／测试／配置／依赖／环境及原始证据变化，才允许保留原 SHA、轮次和结论。记录核查范围、命令与结论，不能只按文件名、提交说明或最终树相同放行。未提交的仅记录追加也须先提交再核查。
 
-合法状态：`in_progress`、`ready_for_evaluation`、`blocked`。
+任何实现变化、证据改写或无法证明仅记录追加的差异均使旧结论失效，回 Generator 更新对象并重评；不得仅把旧报告 SHA 改成 HEAD。只有追加记录不增加 cycle，避免将交接提交误算为实现变化。环境变化虽可能不产生 Git diff，也须按第 5 节处理。
 
-Evaluator：
+### 旧活动项恢复
 
-```yaml
----
-change: add-user-login
-stage: evaluator
-planner_revision: 1
-evaluation_cycle: 1
-verdict: PASS
----
-```
+恢复时先核对目标仓库、当前 revision、实际实现、历史轮次及人工决定，补齐 Generator／Evaluator／Acceptance 缺失的对象字段。只有原始证据能够证明绑定关系时才补齐并保留结论，不按当前 HEAD 猜填；无法证明则视为无有效交付，由 Generator 重新交评，保守保留已用轮次，次数不明交 Human。归档不批量补字段。
 
-合法 verdict：`PASS`、`FAIL_FIXABLE`、`FAIL_PLAN`、`BLOCKED`。
+## 4. 路由（从上到下，首个命中）
 
-Acceptance：
-
-```yaml
----
-change: add-user-login
-stage: acceptance
-planner_revision: 1
-status: PENDING
----
-```
-
-合法状态：`PENDING`、`ACCEPTED`、`REJECTED_DEFECT`、`REJECTED_INTENT`。
-
-同一 Change 的所有 Artifact 的 `change` 必须一致，值为稳定的内部 `change-id`，不要求与目录名一致。Generator、Evaluator、Acceptance 的 `planner_revision` 必须与当前 Planner revision 一致。
-
-## 4. 阶段与路由
-
-### Planner
-
-Planner 探索仓库、澄清人类意图，并将当前行为、目标行为、范围、非目标、约束和可观察 Acceptance Criteria 写入契约。`status` 未达到 `approved` 前不得正式实现。
-
-Planner 当前 revision 中的全部 Acceptance Criteria 都必须满足。建议、偏好或实现方向必须放入 Notes、Preferences、Non-goals 或 Implementation Direction 等非 AC 区域，不建立额外的 AC 类型系统。
-
-### Generator
-
-Generator 只针对已批准的 Planner revision 实现。它不得静默修改 AC、降低要求、弱化测试或把未经验证的结论提升到长期 memory。
-
-`generator.md` 是 compact execution handoff，不是 transcript。它记录 baseline、worktree、完成内容、变更文件、关键决策、偏离、验证、风险、Evaluator issue 状态、change-local memory 索引和交接信息。
-
-### Evaluator
-
-Evaluator 独立证明实现是否满足 Planner Contract，包含自动化测试、集成或行为验证、code review、AC traceability，以及与 Change 相关的安全、性能和兼容性检查。
-
-Evaluator 优先进行 Blind Evaluation：读取 `planner.md`、仓库、Git diff、测试和必要的长期 memory，先形成独立判断；随后进行 Handoff Inspection，读取 `generator.md` 检查遗漏、风险和未声明偏离。
-
-Evaluator 只定义 defect 和 evidence，不直接实现业务修复。Issue 使用 `E-001` 等稳定编号，并描述 Severity、关联 AC、Expected、Actual、Evidence、Reproduction 和 Constraint。
-
-Evaluator 可以使用独立 context；架构允许未来配置不同 model/provider，但 v0.1 不实现或伪造模型调度。
-
-### Human Acceptance
-
-只有 Evaluator `PASS` 后才能进入 Human Acceptance。Human 重点确认产品行为、UX、业务语义、工作流和未能完全形式化的真实意图。
-
-决策路由：
-
-- `ACCEPTED`：Change 关闭并归档，允许考虑 memory consolidation/promotion。
-- `REJECTED_DEFECT`：Generator → Evaluator → Human Acceptance。
-- `REJECTED_INTENT`：Planner revision 增加 → Generator → Evaluator → Human Acceptance。
-- 新需求：接受满足原目标的 Change 后，创建新 Change。
-
-## 5. 状态推导
-
-状态按以下优先规则从当前 revision 的 Artifact 推导：
+先按第 3 节核对有效性，旧对象报告不参与下表；同名文件存在不代表有效。旧活动项缺字段先按恢复条款处理；其余格式损坏、标识冲突、轮次倒退或绑定无法判定时停止自动路由并交 Human 核对。
 
 | 条件 | 下一步 |
 |---|---|
-| Change 不存在 | Planner 创建目录和 `planner.md` |
-| `planner.status = draft` | Planner |
-| `planner.status = approved` 且 `generator.md` 不存在 | Generator |
-| `generator.status = in_progress` | Generator |
-| `generator.status = blocked` | Human |
-| `generator.status = ready_for_evaluation` 且有效 `evaluator.md` 不存在 | Evaluator |
-| `evaluator.verdict = FAIL_FIXABLE` | Generator |
-| `evaluator.verdict = FAIL_PLAN` | Planner，必要时 Human |
-| `evaluator.verdict = BLOCKED` | Human |
-| `evaluator.verdict = PASS` 且有效 `acceptance.md` 不存在 | Human Acceptance |
-| `acceptance.status = PENDING` | Human Acceptance |
-| `acceptance.status = REJECTED_DEFECT` | Generator |
-| `acceptance.status = REJECTED_INTENT` | Planner revision |
-| `acceptance.status = ACCEPTED` | Change CLOSED，按第 2 节目录命名规则归档至 `changes/archive/` |
-| Change 位于 `changes/archive/` | 终态；仅历史参考，新需求创建新 Change |
+| 已在 archive/ | 终态，仅历史参考 |
+| 无 Planner 或 Planner draft | Planner |
+| 无 Generator 或其 planner_revision 不是当前 revision | Generator；旧活动项先核对补齐 |
+| Generator blocked | Human |
+| Generator in_progress | Generator |
+| 当前实现／环境已变化且不满足复用条件 | Generator 更新交付对象；超轮次则 blocked → Human |
+| Generator ready_for_evaluation，无匹配 Evaluator | Evaluator |
+| 匹配 Evaluator BLOCKED | Human |
+| 匹配 Evaluator FAIL_PLAN | Planner 修订并重新批准 |
+| 匹配 Evaluator FAIL_FIXABLE | Generator 开始下一轮；超轮次则 blocked → Human |
+| 匹配 Evaluator PASS，无匹配 Acceptance 或其为 PENDING | Human Acceptance |
+| 匹配 Acceptance REJECTED_DEFECT | Generator 开始下一轮；超轮次则 blocked → Human |
+| 匹配 Acceptance REJECTED_INTENT | Planner 修订、递增 revision 并重新批准 |
+| 匹配 Acceptance ACCEPTED | CLOSED，按第 2 节归档 |
 
-“有效”表示 Artifact 的 `planner_revision` 与当前 Planner revision 一致。旧 revision 的 PASS 或 Acceptance 不得用于当前状态。
+Acceptance 只有绑定有效 PASS 才参与路由，不能抢在新轮评估之前；Generator 新轮已就绪时，即便旧 FAIL 或拒绝文件仍在，也先走新轮 Evaluator。
 
-## 6. Evaluation Loop
+## 5. 跨阶段证据
 
-协议字段：
+Generator 自测并保存原始结果；Evaluator 先从契约、仓库和 diff 独立判断，再审查 Generator 的原始证据、缺口与偏离，独立复现关键风险（受影响行为、失败路径、数据保护等），不必重复已可靠覆盖的全部检查。Acceptance 复用已覆盖证据，补充真实入口与工作流、UX 和业务语义的观察。具备合适工具时 Agent 主动代跑，Human 指定亲自操作时尊重安排；无可用能力则明确缺口并安排人工验证，不依赖特定浏览器 Skill 或 Agent 配置文件。
 
-```yaml
-max_evaluation_cycles: 3
-```
+证据可复用须同时满足：可访问且可追溯到原始输出／观察、执行方式、结果、实现对象及相关环境／输入；覆盖的 AC 语义未变；差异核查证明相关实现、测试、依赖、配置、环境与数据条件未改变；没有相反的新发现。复用时引用来源、适用 AC、差异核查及局限，不将自述或“测试通过”当原始证据。日志可外置，报告只保留必要结果和可定位引用。
 
-`FAIL_FIXABLE` 路由为 Evaluator → Generator → Evaluator。`evaluation_cycle` 每次重新评估递增；同一 Planner revision 连续三轮仍不能 PASS 时，verdict 必须为 `BLOCKED` 并交还 Human，不得无限自动循环。
+实现或测试变化影响覆盖范围、契约语义变化、关键依赖／环境／输入改变、证据缺失或不可信、出现新缺陷或相反观察时，必须重验受影响项及相关回归；无法界定影响范围时扩大至能重新建立信任的检查集合。阶段切换不自动触发全量重跑。新 revision／轮次须重新形成全部 AC 的有效证据矩阵，注明复用和新执行项。
 
-## 7. AC Traceability
+Evaluator 只有当前 revision **全部 AC** 均有有效证据并通过、且无阻断缺陷时才能 PASS。缺陷用稳定 `E-001` 等编号，记录严重度、关联 AC、预期／实际、复现步骤、原始证据和修复约束；结论以证据为准。Acceptance 保存交付证据引用、人工确认事项及 Human 反馈原文或可追溯来源、日期与最终决定。自动证据覆盖全部 AC 也不能替代人工最终决定。
 
-Evaluator 必须为 Planner 当前 revision 的全部 AC 提供明确 Evidence：
+## 6. Git 与记忆导航
 
-```markdown
-## Acceptance Criteria 验证矩阵
-
-| AC | 验证方式 | Evidence | Result |
-|---|---|---|---|
-| AC-01 | automated test | ... | PASS |
-| AC-02 | integration test | ... | PASS |
-| AC-03 | code inspection | ... | FAIL |
-```
-
-只有全部 AC 都有明确 Evidence 并通过时才能 `verdict: PASS`。测试全绿只是 evidence 的一部分，不等同于 Contract 已满足。
-
-## 8. Memory 生命周期
-
-Change 实际目录下的 `memory/` 是可选的 Change-local working memory；`.evo-specs/memory/` 是 durable project memory。详细质量和 promotion 规则见 `memory.md`。
-
-只有 Human Acceptance `ACCEPTED` 后，Agent 才能考虑 consolidate/promote 当前知识。Promotion 不得机械复制 Change Summary。
-
-## 9. Git 边界
-
-`.evo-specs/changes/` 默认视为项目本地 Change runtime，建议目标项目忽略：
-
-```gitignore
-# evolution-harness change runtime
-.evo-specs/changes/
-```
-
-`.evo-specs/memory/` 是否进入 Git 由项目自行决定。Git implementation history 与 Change 协作状态各有职责，不互相替代。
-
-目标项目使用 Git 时，Generator 应将每个逻辑任务或可独立验证的 AC 集合形成一个原子 commit；每个 commit 只包含同一目的的实现与验证。进入 `ready_for_evaluation` 前，当前 Change 的修改必须全部提交，worktree 必须干净。
-
-## 10. Invariants
-
-- **I-01**：一个 Change 表达一个独立的人类意图。
-- **I-02**：Planner 未达到 `approved`，Generator 不得进入正式实现。
-- **I-03**：Generator 不得静默修改 Acceptance Criteria。
-- **I-04**：Generator 与 Evaluator 是不同责任角色；Evaluator 应尽可能使用独立 context，架构上支持不同模型。
-- **I-05**：Evaluator 不负责直接实现业务修复。
-- **I-06**：Evaluator PASS 后仍必须经过 Human Acceptance。
-- **I-07**：未被 Human Acceptance 接受的 Change，其知识不得自动 promotion 为长期 memory。
-- **I-08**：Evaluator 与 Generator 自动修复循环默认最多 3 次。
-- **I-09**：任何偏离 Planner 的实现必须显式记录。
-- **I-10**：不得通过删除、跳过或弱化有效测试来制造 PASS。
-- **I-11**：Evidence 优先于 Agent 自我声明。
-- **I-12**：如果当前问题属于新需求而不是当前 Change defect，创建新 Change，不扩大原 Change。
-- **I-13**：普通项目 Change 可以读取 `evolution-harness/`，但不得为了当前业务 Change 修改 Harness 本体；协议变更必须作为显式 Harness maintenance。
-- **I-14**：归档是终态。不得恢复或进入已归档 Change 的流程，不得复用归档目录中已占用的 `change-id`。
+运行态默认建议由目标仓库忽略 `.evo-specs/changes/`；Definition 是否纳入目标仓库 Git 由项目决定。Git 保存实现历史，Artifact 保存协作状态，各自不能替代对方。记忆的存储、按需读取、质量、Git 选择与验收后的 promotion 全部遵守 [memory.md](memory.md)。
