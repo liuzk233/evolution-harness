@@ -9,16 +9,14 @@ status: ACCEPTED
 
 # Human Acceptance
 
-## 交付证据
+## 交付概括
 
-静态演示。服务提供匿名存活端点；复用本轮 [Evaluator 的全部 AC 矩阵](evaluator.md#ac-验证矩阵)及 G1／E1，核对实现 SHA、工作树与环境均未变化。局限：不检查外部依赖。
+静态演示。服务新增匿名存活端点，部署平台可用它判断进程是否运行。响应与认证覆盖见 [本轮评估](evaluator.md#ac-验证矩阵)。
 
 ## 人工确认事项
 
-补充部署工作流：将 `GET /health` 配为存活探针，观察进程运行及停止后的状态变化；见 [A1](evidence.md#a1)。请 Human 确认“仅进程存活”的语义符合实际部署需要。
+部署平台遇到外部依赖短暂中断时，进程仍返回存活。这符合部署所需的重启语义吗？见 [两轮方案对照](memory/index.md#预实验与取舍)、[第二轮样稿](memory/round-2-process-only.md) 及本轮 [探针观察](memory/acceptance-probe.md)。
 
 ## 反馈依据
 
-虚构 Human 反馈（2026-08-28）：“部署工作流与存活语义符合预期，不需要深度依赖检查。”Human 据此对本轮对象给出 frontmatter 的决定；Agent 的 A1 观察仅作输入。
-
-真实运行时归档日期由这次人工决定确定，规则见 [protocol.md](../../protocol.md)。本目录始终是静态示例，不执行归档。
+虚构 Human 反馈（2026-08-28）：“接受。依赖短暂不可用时重启进程没有帮助，进程退出才应触发重启。”据此将示例 Change 整体移至 `.evo-specs/changes/archive/2026-08-28-add-health-endpoint/`，保留目录内相对链接。

@@ -8,7 +8,7 @@
 
 独立请求若范围明确、低风险、可逆、可立即验证，且不改变产品行为、公共接口、持久化语义、架构／依赖或安全边界，直接执行，不创建或续接 Change。属于活动 Change 的实现仍归该 Change；Human 指定使用 Harness 时遵从其要求，边界不确定时进入 Planner。
 
-一个 Change 表达一个独立人类意图。Planner 形成契约；当前 revision 获 Human 明确批准后 Generator 才能正式实现。批准及最终验收决定须来自 Human 或其明确委托，Agent 可代记来源，不得自行批准。Generator 不得静默修改 AC，偏离须显式记录；契约变化回 Planner、递增 revision 并重新批准。建议、偏好与实现方向放在非 AC 区域。新增需求另建 Change，不扩大已批准范围。
+一个 Change 表达一个独立人类意图。Planner 形成契约并原样保存当前完整计划；当前 revision 获 Human 明确批准后 Generator 才能正式实现。批准及最终验收决定须来自 Human 或其明确委托，Agent 可代记来源，不得自行批准。Generator 不得静默修改 AC，偏离须显式记录；目标、范围、约束或验收口径变化时回 Planner、递增 revision 并重新批准。建议、偏好与实现方向放在非 AC 区域。新增需求另建 Change，不扩大已批准范围。
 
 Evaluator 独立检查仓库与原始证据，不以实现自述代替判断，不直接修业务代码；可由同一 Agent 切换责任承担，尽可能使用独立上下文，无特定 Agent、模型或 Skill 依赖。自动化执行不代替人工最终决定。
 
@@ -24,11 +24,12 @@ Evaluator 独立检查仓库与原始证据，不以实现自述代替判断，�
   generator.md
   evaluator.md
   acceptance.md
-  evidence/       # 按需保存原始证据
-  memory/         # 按 memory.md 使用
+  memory/         # 按需创建，包含 index.md 与留存原件
 ```
 
 四份 Markdown 是唯一 canonical Change 状态，各阶段首次进入才从对应模板创建；不预建空 Artifact、目录或 `.gitkeep`，不增加 STATE.md、state.json、数据库或第二套队列。frontmatter 表示当前对象，正文保留必要的历史轮次、缺陷和决定依据，不让历史记录参与当前路由。
+
+可以先建实际 Change 目录，按 [memory.md](memory.md) 留存预实验、比较、人工选稿或缺陷复现。创建 `planner.md` 才进入正式规划；预实验结论可用于决定是否立项，正式实施仍需当前 Planner revision 获批。跨 CLI 交接只需传递目标仓库中该 Change 的实际路径。
 
 有效 `ACCEPTED` 后 Change CLOSED，整个目录移入 `.evo-specs/changes/archive/YYYY-MM-DD-<change-dir>/`，内容保持不变；日期取最终人工验收通过的实际日期，非创建或归档执行日期。旧活动项沿用实际目录，旧归档保留原路径，不批量迁移。归档是终态，仅历史参考，不恢复、不续跑、不复用其标识。Git 合并如由目标项目要求，须在有效验收后、历史保留且无冲突地完成；关闭前出现实现变化或证据失效，先按下述规则重验。
 
@@ -74,7 +75,8 @@ Generator 按逻辑任务或可独立验证的 AC 集合原子提交。交评前
 | 条件 | 下一步 |
 |---|---|
 | 已在 archive/ | 终态，仅历史参考 |
-| 无 Planner 或 Planner draft | Planner |
+| 无 Planner | 可继续预实验；决定正式规划时进入 Planner |
+| Planner draft | Planner |
 | 无 Generator 或其 planner_revision 不是当前 revision | Generator；旧活动项先核对补齐 |
 | Generator blocked | Human |
 | Generator in_progress | Generator |
@@ -92,9 +94,9 @@ Acceptance 只有绑定有效 PASS 才参与路由，不能抢在新轮评估之
 
 ## 5. 跨阶段证据
 
-Generator 自测并保存原始结果；Evaluator 先从契约、仓库和 diff 独立判断，再审查 Generator 的原始证据、缺口与偏离，独立复现关键风险（受影响行为、失败路径、数据保护等），不必重复已可靠覆盖的全部检查。Acceptance 复用已覆盖证据，补充真实入口与工作流、UX 和业务语义的观察。具备合适工具时 Agent 主动代跑，Human 指定亲自操作时尊重安排；无可用能力则明确缺口并安排人工验证，不依赖特定浏览器 Skill 或 Agent 配置文件。
+各阶段按 [memory.md](memory.md) 将留存原件直接产出到当前 Change 的 `memory/`，阶段文件以 Change 内相对链接引用同一份原件。Generator 自测；Evaluator 先从契约、仓库和 diff 独立判断，再审查 Generator 的证据、缺口与偏离，独立复现关键风险（受影响行为、失败路径、数据保护等）。Acceptance 复用有效证据，补充真实入口与工作流、UX 和业务语义的观察。具备合适工具时 Agent 主动代跑，Human 指定亲自操作时尊重安排；无可用能力则明确缺口并安排人工验证。
 
-证据可复用须同时满足：可访问且可追溯到原始输出／观察、执行方式、结果、实现对象及相关环境／输入；覆盖的 AC 语义未变；差异核查证明相关实现、测试、依赖、配置、环境与数据条件未改变；没有相反的新发现。复用时引用来源、适用 AC、差异核查及局限，不将自述或“测试通过”当原始证据。日志可外置，报告只保留必要结果和可定位引用。
+证据可复用须同时满足：可访问且可追溯到原始输出／观察、执行方式、结果、实现对象及相关环境／输入；覆盖的 AC 语义未变；差异核查证明相关实现、测试、依赖、配置、环境与数据条件未改变；没有相反的新发现。复用时引用原件、适用 AC、差异核查及局限。
 
 实现或测试变化影响覆盖范围、契约语义变化、关键依赖／环境／输入改变、证据缺失或不可信、出现新缺陷或相反观察时，必须重验受影响项及相关回归；无法界定影响范围时扩大至能重新建立信任的检查集合。阶段切换不自动触发全量重跑。新 revision／轮次须重新形成全部 AC 的有效证据矩阵，注明复用和新执行项。
 
@@ -102,4 +104,4 @@ Evaluator 只有当前 revision **全部 AC** 均有有效证据并通过、且�
 
 ## 6. Git 与记忆导航
 
-运行态默认建议由目标仓库忽略 `.evo-specs/changes/`；Definition 是否纳入目标仓库 Git 由项目决定。Git 保存实现历史，Artifact 保存协作状态，各自不能替代对方。记忆的存储、按需读取、质量、Git 选择与验收后的 promotion 全部遵守 [memory.md](memory.md)。
+Git 项目应跟踪 `planner.md`，提交每一获批版本以便从 Git 查询旧版全文。其余运行态材料是否纳入 Git 由目标项目决定；使用忽略规则时须保留 Planner 的版本历史。Definition 是否纳入目标仓库 Git 由项目决定。记忆的存储、按需读取与验收后的 promotion 见 [memory.md](memory.md)。
