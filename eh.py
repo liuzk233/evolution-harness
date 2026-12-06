@@ -1491,9 +1491,14 @@ def inspect_change_status(ctx: RepoContext, change_id: str) -> dict[str, Any]:
     if recorded_sha is not None and live_spec_sha is not None:
         spec_matches = live_spec_sha == recorded_sha
         if not spec_matches:
-            if stage in ("generator", "evaluator", "acceptance", "ready_to_close"):
+            if stage in ("generator", "evaluator", "acceptance"):
                 issues.append(
-                    "spec.md fingerprint mismatch (contract modified without re-approval)."
+                    "spec.md fingerprint mismatch (contract modified without re-approval; "
+                    f"restore spec.md or re-approve via 'eh approve {change_id} ...')."
+                )
+            elif stage == "ready_to_close":
+                issues.append(
+                    "spec.md fingerprint mismatch (contract modified after acceptance; restore spec.md)."
                 )
             elif stage == "blocked":
                 warnings.append(
@@ -1818,10 +1823,17 @@ def cmd_approve(args: argparse.Namespace) -> int:
 
     state = read_state(ctx.state_path(change_id), expected_change_id=change_id)
 
-    if state["stage"] not in ("planner_draft", "blocked"):
+    allowed_approve_stages = (
+        "planner_draft",
+        "generator",
+        "evaluator",
+        "acceptance",
+        "blocked",
+    )
+    if state["stage"] not in allowed_approve_stages:
         raise EhError(
             f"Cannot approve '{change_id}' in stage '{state['stage']}' "
-            "(allowed: planner_draft, blocked)."
+            f"(allowed: {', '.join(allowed_approve_stages)})."
         )
 
     branch = get_current_branch(ctx.toplevel)

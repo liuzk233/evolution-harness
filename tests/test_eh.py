@@ -1608,7 +1608,8 @@ class EhTestCase(unittest.TestCase):
         self.assertNotIn("planner_draft → generator → evaluator", go_text)
         self.assertNotIn("3 轮上限", rules_text)
         self.assertIn("轮次上限", rules_text)
-        self.assertIn("blocked", rules_text)
+        self.assertIn("任意活动阶段", rules_text)
+        self.assertIn("eh approve", rules_text)
         self.assertIn("evidence/", rules_text)
 
     # Final polish 1: Multiline indented AC list items in spec.md align with evaluator.md
@@ -1755,6 +1756,151 @@ class EhTestCase(unittest.TestCase):
         self.assertIn("ERROR:", err)
         self.assertIn(str(state_path), err)
         self.assertIn("change_id", err)
+
+    # Direct re-approval from active stages (generator/evaluator/acceptance) while rejecting ready_to_close
+    def test_direct_reapprove_from_active_stages_and_reject_ready_to_close(self) -> None:
+        cid = "direct-reapprove"
+        self.setup_ready_for_eval(cid)
+        state_path = self.repo / ".evo-specs" / ".local" / cid / "state.json"
+
+        # 1. Fail cycle 1 -> generator cycle 2 with prior eval_verdict & implementation_commit
+        self.write_local_note(self.repo, cid, "evaluator.md", "- AC-01: fail\n- AC-02: ok\n")
+        rc, _, err = self.run_eh("handoff", cid, "--stage", "evaluator", "--verdict", "FAIL_FIXABLE")
+        self.assertEqual(rc, 0, err)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "generator")
+        self.assertEqual(st["cycle"], 2)
+        self.assertEqual(st["eval_verdict"], "FAIL_FIXABLE")
+        self.assertIsNotNone(st["implementation_commit"])
+
+        # Modify spec.md in `generator` stage -> status flags mismatch & hints `eh approve`
+        self.write_valid_spec(self.repo, cid, title="Revised In Generator")
+        rc, out, err = self.run_eh("status", cid, "--json")
+        self.assertEqual(rc, 0, err)
+        status_info = json.loads(out)
+        self.assertFalse(status_info["spec_matches"])
+        self.assertFalse(status_info["healthy"])
+        self.assertTrue(any("eh approve" in item for item in status_info["issues"]))
+
+        # Re-approve directly in `generator` stage -> revision=2, cycle=1, old conclusions cleared
+        rc, _, err = self.run_eh(
+            "approve",
+            cid,
+            "--human-quote",
+            "generator阶段微调AC，重新批准",
+            "--date",
+            "2026-12-07",
+        )
+        self.assertEqual(rc, 0, err)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "generator")
+        self.assertEqual(st["revision"], 2)
+        self.assertEqual(st["cycle"], 1)
+        self.assertIsNone(st["implementation_commit"])
+        self.assertIsNone(st["eval_verdict"])
+        self.assertIsNone(st["acceptance_status"])
+        self.assertIsNone(st["acceptance_date"])
+
+        # 2. Commit revised spec & code -> handoff to `evaluator` stage
+        self.commit_change(self.repo, "v2.py", "x = 2\n", "feat: v2 after generator re-approve")
+        self.write_local_note(self.repo, cid, "generator.md", "Updated for rev 2.")
+        rc, _, err = self.run_eh("handoff", cid, "--stage", "generator", "--status", "ready")
+        self.assertEqual(rc, 0, err)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "evaluator")
+        self.assertIsNotNone(st["implementation_commit"])
+
+        # Modify spec.md in `evaluator` stage -> re-approve directly -> revision=3, cycle=1, cleared
+        self.write_valid_spec(self.repo, cid, title="Revised In Evaluator")
+        rc, _, err = self.run_eh(
+            "approve",
+            cid,
+            "--human-quote",
+            "evaluator阶段调整AC口径，重新批准",
+            "--date",
+            "2026-12-07",
+        )
+        self.assertEqual(rc, 0, err)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "generator")
+        self.assertEqual(st["revision"], 3)
+        self.assertEqual(st["cycle"], 1)
+        self.assertIsNone(st["implementation_commit"])
+        self.assertIsNone(st["eval_verdict"])
+        self.assertIsNone(st["acceptance_status"])
+        self.assertIsNone(st["acceptance_date"])
+
+        # 3. Advance to `acceptance` stage -> re-approve directly -> revision=4, cycle=1, cleared
+        self.commit_change(self.repo, "v3.py", "x = 3\n", "feat: v3 after evaluator re-approve")
+        self.assertEqual(self.run_eh("handoff", cid, "--stage", "generator", "--status", "ready")[0], 0)
+        self.write_local_note(self.repo, cid, "evaluator.md", "- AC-01: ok\n- AC-02: ok\n")
+        self.assertEqual(self.run_eh("handoff", cid, "--stage", "evaluator", "--verdict", "PASS")[0], 0)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "acceptance")
+        self.assertEqual(st["eval_verdict"], "PASS")
+
+        self.write_valid_spec(self.repo, cid, title="Revised In Acceptance")
+        rc, _, err = self.run_eh(
+            "approve",
+            cid,
+            "--human-quote",
+            "acceptance阶段微调AC，重新批准",
+            "--date",
+            "2026-12-07",
+        )
+        self.assertEqual(rc, 0, err)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "generator")
+        self.assertEqual(st["revision"], 4)
+        self.assertEqual(st["cycle"], 1)
+        self.assertIsNone(st["implementation_commit"])
+        self.assertIsNone(st["eval_verdict"])
+        self.assertIsNone(st["acceptance_status"])
+        self.assertIsNone(st["acceptance_date"])
+
+        # 4. Advance to `ready_to_close` -> `eh approve` MUST still be rejected
+        self.commit_change(self.repo, "v4.py", "x = 4\n", "feat: v4 final")
+        self.assertEqual(self.run_eh("handoff", cid, "--stage", "generator", "--status", "ready")[0], 0)
+        self.assertEqual(self.run_eh("handoff", cid, "--stage", "evaluator", "--verdict", "PASS")[0], 0)
+        self.write_local_note(self.repo, cid, "acceptance.md", "Verified rev 4.")
+        self.assertEqual(
+            self.run_eh(
+                "accept",
+                cid,
+                "--decision",
+                "ACCEPTED",
+                "--human-quote",
+                "验收通过",
+                "--date",
+                "2026-12-08",
+            )[0],
+            0,
+        )
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "ready_to_close")
+
+        rc, _, err = self.run_eh(
+            "approve",
+            cid,
+            "--human-quote",
+            "尝试在ready_to_close重批",
+            "--date",
+            "2026-12-08",
+        )
+        self.assertNotEqual(rc, 0)
+        self.assertIn("ready_to_close", err)
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(st["stage"], "ready_to_close")
+        self.assertEqual(st["revision"], 4)
+
+        # Modifying spec.md in ready_to_close flags issue without suggesting `eh approve`
+        self.write_valid_spec(self.repo, cid, title="Modified After Acceptance")
+        rc, out, err = self.run_eh("status", cid, "--json")
+        self.assertEqual(rc, 0, err)
+        status_info = json.loads(out)
+        self.assertFalse(status_info["spec_matches"])
+        self.assertFalse(status_info["healthy"])
+        self.assertFalse(any("eh approve" in item for item in status_info["issues"]))
 
 
 if __name__ == "__main__":
